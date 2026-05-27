@@ -21,7 +21,6 @@ import (
 	"context"
 	"io/fs"
 	"os"
-	"runtime"
 	"sync"
 	"time"
 )
@@ -29,18 +28,10 @@ import (
 type Option func(f *Flock)
 
 // SetFlag sets the flag used to create/open the file.
-func SetFlag(flag int) Option {
-	return func(f *Flock) {
-		f.flag = flag
-	}
-}
+func SetFlag(flag int) Option { _ = "STUB: not implemented"; return *new(Option) }
 
 // SetPermissions sets the OS permissions to set on the file.
-func SetPermissions(perm fs.FileMode) Option {
-	return func(f *Flock) {
-		f.perm = perm
-	}
-}
+func SetPermissions(perm fs.FileMode) Option { _ = "STUB: not implemented"; return *new(Option) }
 
 // Flock is the struct type to handle file locking. All fields are unexported,
 // with access to some of the fields provided by getter methods (Path() and Locked()).
@@ -60,70 +51,49 @@ type Flock struct {
 // New returns a new instance of *Flock. The only parameter
 // it takes is the path to the desired lockfile.
 func New(path string, opts ...Option) *Flock {
+	_ = "STUB: not implemented"
 	// create it if it doesn't exist, and open the file read-only.
-	flags := os.O_CREATE
-
-	switch runtime.GOOS {
-	case "aix", "solaris", "illumos":
-		// AIX cannot preform write-lock (i.e. exclusive) on a read-only file.
-		flags |= os.O_RDWR
-	default:
-		flags |= os.O_RDONLY
-	}
-
-	f := &Flock{
-		path: path,
-		flag: flags,
-		perm: fs.FileMode(0o600),
-	}
-
-	for _, opt := range opts {
-		opt(f)
-	}
-
-	return f
+	return nil
 }
+
+// AIX cannot preform write-lock (i.e. exclusive) on a read-only file.
 
 // NewFlock returns a new instance of *Flock. The only parameter
 // it takes is the path to the desired lockfile.
 //
 // Deprecated: Use New instead.
 func NewFlock(path string) *Flock {
-	return New(path)
+	_ = "STUB: not implemented"
+
+	// Close is equivalent to calling Unlock.
+	//
+	// This will release the lock and close the underlying file descriptor.
+	// It will not remove the file from disk, that's up to your application.
+	return nil
 }
 
-// Close is equivalent to calling Unlock.
-//
-// This will release the lock and close the underlying file descriptor.
-// It will not remove the file from disk, that's up to your application.
 func (f *Flock) Close() error {
-	return f.Unlock()
+	_ = "STUB: not implemented"
+
+	// Path returns the path as provided in New().
+	return nil
 }
 
-// Path returns the path as provided in New().
 func (f *Flock) Path() string {
-	return f.path
+	_ = "STUB: not implemented"
+
+	// Locked returns the lock state (locked: true, unlocked: false).
+	//
+	// Warning: by the time you use the returned value, the state may have changed.
+	return ""
 }
 
-// Locked returns the lock state (locked: true, unlocked: false).
-//
-// Warning: by the time you use the returned value, the state may have changed.
-func (f *Flock) Locked() bool {
-	f.m.RLock()
-	defer f.m.RUnlock()
-
-	return f.l
-}
+func (f *Flock) Locked() bool { _ = "STUB: not implemented"; return false }
 
 // RLocked returns the read lock state (locked: true, unlocked: false).
 //
 // Warning: by the time you use the returned value, the state may have changed.
-func (f *Flock) RLocked() bool {
-	f.m.RLock()
-	defer f.m.RUnlock()
-
-	return f.r
-}
+func (f *Flock) RLocked() bool { _ = "STUB: not implemented"; return false }
 
 // Stat returns the FileInfo structure describing the lock file.
 // If the lock file does not exist or cannot be accessed, an error is returned.
@@ -131,26 +101,23 @@ func (f *Flock) RLocked() bool {
 // This can be used to check the modification time of the lock file,
 // which is useful for detecting stale locks.
 func (f *Flock) Stat() (fs.FileInfo, error) {
-	f.m.RLock()
-	defer f.m.RUnlock()
-
-	if f.fh != nil {
-		return f.fh.Stat()
-	}
-
-	return os.Stat(f.path)
+	_ = "STUB: not implemented"
+	return *new(fs.FileInfo), nil
 }
 
 func (f *Flock) String() string {
-	return f.path
+	_ = "STUB: not implemented"
+
+	// TryLockContext repeatedly tries to take an exclusive lock until one of the conditions is met:
+	// - TryLock succeeds
+	// - TryLock fails with error
+	// - Context Done channel is closed.
+	return ""
 }
 
-// TryLockContext repeatedly tries to take an exclusive lock until one of the conditions is met:
-// - TryLock succeeds
-// - TryLock fails with error
-// - Context Done channel is closed.
 func (f *Flock) TryLockContext(ctx context.Context, retryDelay time.Duration) (bool, error) {
-	return tryCtx(ctx, f.TryLock, retryDelay)
+	_ = "STUB: not implemented"
+	return false, nil
 }
 
 // TryRLockContext repeatedly tries to take a shared lock until one of the conditions is met:
@@ -158,65 +125,29 @@ func (f *Flock) TryLockContext(ctx context.Context, retryDelay time.Duration) (b
 // - TryRLock fails with error
 // - Context Done channel is closed.
 func (f *Flock) TryRLockContext(ctx context.Context, retryDelay time.Duration) (bool, error) {
-	return tryCtx(ctx, f.TryRLock, retryDelay)
+	_ = "STUB: not implemented"
+	return false, nil
 }
 
 func tryCtx(ctx context.Context, fn func() (bool, error), retryDelay time.Duration) (bool, error) {
-	if ctx.Err() != nil {
-		return false, ctx.Err()
-	}
-
-	for {
-		if ok, err := fn(); ok || err != nil {
-			return ok, err
-		}
-
-		select {
-		case <-ctx.Done():
-			return false, ctx.Err()
-		case <-time.After(retryDelay):
-		}
-	}
+	_ = "STUB: not implemented"
+	return false, nil
 }
 
 func (f *Flock) setFh(flag int) error {
+	_ = "STUB: not implemented"
 	// open a new os.File instance
-	fh, err := os.OpenFile(f.path, flag, f.perm)
-	if err != nil {
-		return err
-	}
-
-	// set the file handle on the struct
-	f.fh = fh
-
 	return nil
 }
+
+// set the file handle on the struct
 
 // resetFh resets file handle:
 // - tries to close the file (ignore errors)
 // - sets fh to nil.
-func (f *Flock) resetFh() {
-	if f.fh == nil {
-		return
-	}
-
-	_ = f.fh.Close()
-
-	f.fh = nil
-}
+func (f *Flock) resetFh() { _ = "STUB: not implemented"; return }
 
 // ensure the file handle is closed if no lock is held.
-func (f *Flock) ensureFhState() {
-	if f.l || f.r || f.fh == nil {
-		return
-	}
+func (f *Flock) ensureFhState() { _ = "STUB: not implemented"; return }
 
-	f.resetFh()
-}
-
-func (f *Flock) reset() {
-	f.l = false
-	f.r = false
-
-	f.resetFh()
-}
+func (f *Flock) reset() { _ = "STUB: not implemented"; return }
